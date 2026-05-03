@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Firebase Todo App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: white;
+      text-align: center;
+      margin: 0;
+    }
+
+    .container {
+      margin-top: 50px;
+    }
+
+    input {
+      padding: 12px;
+      width: 250px;
+      border-radius: 8px;
+      border: none;
+    }
+
+    button {
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      margin-left: 5px;
+      cursor: pointer;
+      background: #22c55e;
+      color: white;
+    }
+
+    ul {
+      padding: 0;
+    }
+
+    li {
+      list-style: none;
+      margin: 10px;
+      background: #334155;
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    .delete {
+      background: #ef4444;
+      margin-left: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>🔥 Firebase Todo App</h1>
+
+    <input type="text" id="taskInput" placeholder="Enter task">
+    <button onclick="addTask()">Add</button>
+
+    <ul id="taskList"></ul>
+  </div>
+
+  <!-- ✅ SINGLE CLEAN SCRIPT -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+    import { 
+      getFirestore, 
+      collection, 
+      addDoc, 
+      getDocs, 
+      deleteDoc, 
+      doc 
+    } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
+
+    // ✅ YOUR FIREBASE CONFIG (CORRECT PLACE)
+    const firebaseConfig = {
+      apiKey: "AIzaSyAKyjZme895uJSF6s3e0PaXjyo_O3SMmbI",
+      authDomain: "data-ed0d6.firebaseapp.com",
+      projectId: "data-ed0d6",
+      storageBucket: "data-ed0d6.firebasestorage.app",
+      messagingSenderId: "880498169859",
+      appId: "1:880498169859:web:43a78ba997f10c4f351636"
+    };
+
+    // ✅ Initialize Firebase ONCE
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const taskList = document.getElementById("taskList");
+
+    // 📌 Load Tasks
+    async function loadTasks() {
+      taskList.innerHTML = "";
+      const querySnapshot = await getDocs(collection(db, "tasks"));
+
+      querySnapshot.forEach((docSnap) => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          ${docSnap.data().text}
+          <button class="delete" onclick="deleteTask('${docSnap.id}')">❌</button>
+        `;
+        taskList.appendChild(li);
+      });
+    }
+
+    // 📌 Add Task
+    window.addTask = async function () {
+      const input = document.getElementById("taskInput");
+      const text = input.value;
+
+      if (!text) return;
+
+      await addDoc(collection(db, "tasks"), {
+        text: text
+      });
+
+      input.value = "";
+      loadTasks();
+    };
+
+    // 📌 Delete Task
+    window.deleteTask = async function (id) {
+      await deleteDoc(doc(db, "tasks", id));
+      loadTasks();
+    };
+
+    loadTasks();
+  </script>
+</body>
+</html>
